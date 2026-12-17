@@ -1,0 +1,217 @@
+<!doctype html>
+<html lang="ru">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+    <meta name="theme-color" content="#f3f5f8" />
+    <meta name="description" content="Личный план IELTS, карточки с интервальным повторением и короткая практика Reading, Listening, Writing и Speaking." />
+    <title>IELTS Mini Prep</title>
+    <link rel="manifest" href="./manifest.webmanifest" />
+    <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%233457a6'/%3E%3Cpath d='M18 16h25a5 5 0 015 5v27H24a8 8 0 01-8-8V18a2 2 0 012-2z' fill='white'/%3E%3Cpath d='M24 16v25a7 7 0 007 7' fill='none' stroke='%23d9e2fb' stroke-width='4'/%3E%3Cpath d='M31 25h10M31 32h10M31 39h7' stroke='%233457a6' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E" />
+    <link rel="stylesheet" href="./styles.css?v=14" />
+    <link rel="stylesheet" href="./prep.css?v=14" />
+  </head>
+  <body>
+    <main class="app-shell">
+      <div id="storageWarning" class="prep-warning" role="alert" hidden></div>
+      <header class="topbar">
+        <a class="brand" href="#review" aria-label="IELTS Writing Cards — повторение">
+          <span class="brand-mark" aria-hidden="true">A</span>
+          <span>
+            <strong>IELTS Writing Cards</strong>
+            <small id="examCountdown">Твой план подготовки</small>
+          </span>
+        </a>
+        <button class="direction-toggle" id="directionToggle" type="button" aria-label="Изменить направление карточек">
+          <span id="directionLabel">RU → EN</span>
+          <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 7h11l-3-3m3 3-3 3M17 17H6l3 3m-3-3 3-3" /></svg>
+        </button>
+      </header>
+
+      <section class="stats" aria-label="Прогресс">
+        <article>
+          <span class="stat-icon due" aria-hidden="true">●</span>
+          <div><strong id="dueCount">0</strong><span>на сегодня</span></div>
+        </article>
+        <article>
+          <span class="stat-icon learned" aria-hidden="true">✓</span>
+          <div><strong id="learnedCount">0</strong><span>изучено</span></div>
+        </article>
+        <article>
+          <span class="stat-icon streak" aria-hidden="true">↗</span>
+          <div><strong id="streakCount">0</strong><span>дней подряд</span></div>
+        </article>
+      </section>
+
+      <section class="set-summary" aria-label="Текущий набор">
+        <div>
+          <span class="eyebrow">IELTS Writing · твоя колода</span>
+          <h1>Цель: Writing 6.5–7</h1>
+          <p>Конструкции из твоих эссе, связки и полезные collocations.</p>
+        </div>
+        <div class="mastery-block">
+          <div><strong id="masteryLabel">0 / 211 усвоено</strong><span id="deckCount">211 карточек</span></div>
+          <div class="mastery-track" aria-label="Прогресс усвоения"><span id="masteryBar"></span></div>
+        </div>
+      </section>
+
+      <nav class="view-tabs" role="tablist" aria-label="Разделы приложения">
+        <button type="button" role="tab" aria-selected="true" aria-controls="reviewView" class="tab active" data-view="review">Повторение</button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="browseView" class="tab" data-view="browse">Все карточки</button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="mistakesView" class="tab" data-view="mistakes">Ошибки</button>
+        <button type="button" role="tab" aria-selected="false" aria-controls="trainerView" class="tab" data-view="trainer">Тренажёр</button>
+      </nav>
+
+      <section class="review-view" id="reviewView" role="tabpanel">
+        <div class="vocab-extra">
+          <label>Режим <select id="reviewMode"><option value="all">План на день</option><option value="new">Новые слова</option><option value="due">Только повторение</option></select></label>
+          <label>Тема <select id="topicFilter"><option value="all">Все темы</option><option value="education">Education</option><option value="environment">Environment</option><option value="technology">Technology</option><option value="health">Health</option><option value="work">Work</option><option value="society">Society</option></select></label>
+        </div>
+        <div class="review-toolbar">
+          <label for="categoryFilter">Колода</label>
+          <select id="categoryFilter">
+            <option value="all">Все темы</option>
+            <option value="starred">Избранное ★</option>
+            <option value="grammar">Красная грамматика</option>
+            <option value="linkers">Связки</option>
+            <option value="task2">Task 2</option>
+            <option value="task1">Task 1</option>
+            <option value="spelling">Орфография</option>
+            <option value="vocab">Словарь 6.5–7</option>
+          </select>
+          <button class="toolbar-button" id="shuffleButton" type="button" aria-label="Перемешать карточки">Перемешать</button>
+          <button class="toolbar-button" id="undoButton" type="button" disabled aria-label="Отменить последнюю оценку">Отменить</button>
+          <span class="session-progress" id="sessionProgress">0 / 0</span>
+        </div>
+
+        <div class="session-meter" id="sessionMeter" role="progressbar" aria-label="Прогресс текущего занятия" aria-valuemin="0" aria-valuemax="0" aria-valuenow="0">
+          <span id="sessionBar"></span>
+        </div>
+
+        <div class="flashcard-wrap" id="flashcardWrap">
+          <article class="flashcard" id="flashcard" aria-live="polite">
+            <div class="card-meta">
+              <span class="category-pill" id="cardCategory">Грамматика</span>
+              <span class="card-meta-right"><span id="cardState">Новая</span><button class="star-button" id="starButton" type="button" aria-label="Добавить карточку в избранное" aria-pressed="false">☆</button></span>
+            </div>
+            <p class="card-kicker" id="cardKicker">Переведи на английский</p>
+            <h1 id="cardFront">Загрузка карточек…</h1>
+            <div class="answer" id="answer" hidden>
+              <span>Ответ</span>
+              <p id="cardBack"></p>
+              <div id="cardDetails" class="card-details"></div>
+              <button id="pronounceCard" class="toolbar-button" type="button">Послушать произношение</button>
+              <div class="example" id="cardExample"></div>
+            </div>
+            <button class="reveal-button" id="revealButton" type="button">Показать ответ <kbd>Space</kbd></button>
+          </article>
+
+          <div class="swipe-actions" id="swipeActions" aria-label="Быстрая оценка карточки">
+            <button type="button" data-swipe-rating="again"><span aria-hidden="true">←</span><strong>Не знаю</strong></button>
+            <span>свайпни или используй стрелки</span>
+            <button type="button" data-swipe-rating="good"><strong>Знаю</strong><span aria-hidden="true">→</span></button>
+          </div>
+
+          <div class="rating-panel" id="ratingPanel" hidden aria-label="Оценить ответ">
+            <p>Насколько уверенно ты вспомнил ответ?</p>
+            <div class="rating-grid">
+              <button type="button" data-rating="again"><strong>Снова</strong><span>через 1 мин</span><kbd>1</kbd></button>
+              <button type="button" data-rating="hard"><strong>Трудно</strong><span>через 10 мин</span><kbd>2</kbd></button>
+              <button type="button" data-rating="good"><strong>Хорошо</strong><span id="goodInterval">завтра</span><kbd>3</kbd></button>
+              <button type="button" data-rating="easy"><strong>Легко</strong><span id="easyInterval">через 3 дня</span><kbd>4</kbd></button>
+            </div>
+          </div>
+        </div>
+
+        <section class="empty-state" id="emptyState" hidden>
+          <div aria-hidden="true">✓</div>
+          <h2>На сегодня всё</h2>
+          <p id="nextReviewText">Следующее повторение появится позже.</p>
+          <button type="button" id="addMoreButton">Добавить ещё 10 новых</button>
+        </section>
+
+        <p class="keyboard-hint">На компьютере: <kbd>Space</kbd> — открыть, <kbd>1–4</kbd> — оценить.</p>
+      </section>
+
+      <section class="browse-view" id="browseView" role="tabpanel" hidden>
+        <div class="browse-head">
+          <div>
+            <span class="eyebrow">Твоя база</span>
+            <h2>Все карточки</h2>
+          </div>
+          <input id="searchCards" type="search" placeholder="Найти слово или правило" aria-label="Поиск карточек" />
+        </div>
+        <div class="deck-list" id="deckList"></div>
+      </section>
+
+      <section class="mistakes-view" id="mistakesView" role="tabpanel" hidden>
+        <div class="browse-head">
+          <div>
+            <span class="eyebrow">Повторить точечно</span>
+            <h2>Сложные карточки</h2>
+          </div>
+        </div>
+        <div class="deck-list" id="mistakesList"></div>
+      </section>
+
+      <section class="trainer-view" id="trainerView" role="tabpanel" hidden>
+        <div class="trainer-head">
+          <div>
+            <span class="eyebrow">Активная практика</span>
+            <h2>Тренажёр Writing</h2>
+            <p>Лексика, грамматика и перефразирование в одном месте.</p>
+          </div>
+          <span class="trainer-score" id="trainerScore">Счёт 0/0</span>
+        </div>
+        <div class="trainer-toolbar">
+          <label for="trainerMode">Упражнение</label>
+          <select id="trainerMode">
+            <option value="translate">Перевод</option>
+            <option value="choice">Выбери вариант</option>
+            <option value="gap">Вставь пропуск</option>
+            <option value="correction">Исправь ошибку</option>
+            <option value="mistakes">Повтор моих ошибок</option>
+            <option value="sentence">Сложное предложение</option>
+            <option value="paraphrase">Перефразирование</option>
+            <option value="test">Экспресс-тест · 10 вопросов</option>
+          </select>
+          <label for="trainerCategory">Тема</label>
+          <select id="trainerCategory">
+            <option value="all">Все темы</option>
+            <option value="starred">Избранное ★</option>
+            <option value="vocab">Словарь 6.5–7</option>
+            <option value="grammar">Грамматика</option>
+            <option value="linkers">Связки</option>
+            <option value="task2">Task 2</option>
+            <option value="task1">Task 1</option>
+            <option value="spelling">Орфография</option>
+          </select>
+        </div>
+        <p class="trainer-mode-hint" id="trainerModeHint">Переведи фразу и сверься с точным ответом.</p>
+        <div class="trainer-history" aria-label="Общий прогресс в тренажёре">
+          <span>Общая точность <strong id="trainerLifetimeScore">—</strong></span>
+          <span>К повторению <strong id="trainerMistakesCount">0</strong></span>
+          <span>Перефразов <strong id="trainerParaphraseCount">0</strong></span>
+        </div>
+        <article class="trainer-card" aria-live="polite">
+          <span class="trainer-kicker" id="trainerKicker">Переведи на английский</span>
+          <h2 id="trainerPrompt">Загрузка упражнения…</h2>
+          <div class="trainer-input-area" id="trainerInputArea"></div>
+          <div class="trainer-feedback" id="trainerFeedback" hidden></div>
+          <div class="trainer-controls">
+            <button class="trainer-check" id="trainerCheckButton" type="button">Проверить</button>
+            <button class="trainer-next" id="trainerNextButton" type="button" hidden>Следующее →</button>
+          </div>
+        </article>
+      </section>
+    </main>
+
+    <div class="toast" id="toast" role="status" aria-live="polite"></div>
+    <script src="./core.js?v=14"></script>
+    <script src="./cards.js?v=14"></script>
+    <script src="./practice-data.js?v=14"></script>
+    <script src="./prep-services.js?v=14"></script>
+    <script src="./app.js?v=14"></script>
+    <script src="./prep.js?v=14"></script>
+  </body>
+</html>

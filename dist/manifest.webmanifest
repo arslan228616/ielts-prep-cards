@@ -1,0 +1,13 @@
+{
+  "name": "IELTS Mini Prep",
+  "short_name": "IELTS Prep",
+  "description": "Карточки, план и короткая практика IELTS.",
+  "start_url": "./",
+  "display": "standalone",
+  "background_color": "#f3f5f8",
+  "theme_color": "#f3f5f8",
+  "lang": "ru",
+  "icons": [
+    { "src": "./icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any maskable" }
+  ]
+}

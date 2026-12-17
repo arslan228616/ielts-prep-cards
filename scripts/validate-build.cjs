@@ -1,0 +1,15 @@
+const fs=require('node:fs');
+const vm=require('node:vm');
+const assert=require('node:assert/strict');
+const path=require('node:path');
+const dir=path.resolve(__dirname,'../dist');
+const html=fs.readFileSync(path.join(dir,'index.html'),'utf8');
+for(const match of html.matchAll(/(?:src|href)="\.\/([^"?]+)(?:\?[^"]*)?"/g))assert.ok(fs.existsSync(path.join(dir,match[1])),`Missing asset ${match[1]}`);
+for(const file of fs.readdirSync(dir).filter(f=>f.endsWith('.js')))new vm.Script(fs.readFileSync(path.join(dir,file),'utf8'),{filename:file});
+const sandbox={};vm.createContext(sandbox);
+for(const file of ['cards.js','practice-data.js'])vm.runInContext(fs.readFileSync(path.join(dir,file),'utf8'),sandbox);
+const counts=vm.runInContext('({cards:CARDS.length,ids:CARDS.map(c=>c.id),reading:PREP_DATA.reading.questions.length,listening:PREP_DATA.listening.questions.length})',sandbox);
+assert.equal(new Set(counts.ids).size,counts.cards,'Duplicate card IDs');
+assert.ok(counts.cards>=211);assert.ok(counts.reading>0&&counts.listening>0);
+JSON.parse(fs.readFileSync(path.join(dir,'manifest.webmanifest'),'utf8'));
+console.log(`Static production bundle validated: ${counts.cards} cards, all referenced assets present. No compilation required.`);
